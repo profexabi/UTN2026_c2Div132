@@ -34,10 +34,22 @@
                     Eliminar
                 </a>
             </li>
+            <!-- Boton para descargar excel productos -->
             <li>
-                <!-- Formulario para hacer logout y destruir la sesion -->
+                <form action="/export/products" method="GET">
+                    <input type="submit" value="Productos" class="btn-header">
+                </form>
+            </li>
+            <!-- Boton para descargar excel ventas -->
+            <li>
+                <form action="/export/sales" method="GET">
+                    <input type="submit" value="Ventas" class="btn-header">
+                </form>
+            </li>
+            <!-- Formulario para hacer logout y destruir la sesion -->
+            <li>
                 <form action="/logout" method="POST" id="logout-form">
-                    <input type="submit" value="Logout">
+                    <input type="submit" value="Logout" class="btn-header">
                 </form>
             </li>
         </ul>

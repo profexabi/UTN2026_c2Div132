@@ -61,7 +61,21 @@ Los endpoints son tal como dice el nombre, puntos finales de informacion, pueden
 - Su objetivo es mejorar la escalabilidad, mantenimiento y reutilizacion de codigo para no tener todo en un solo archivo
 - Es basicamente una estructura u orden para de organizar nuestro codigo
 
+
 ---
+
+## Que es el tipo MIME de un archivo?
+El **tipo MIME** (o tipo de medio) es una etiqueta estandarizada que indica la **naturaleza y el formato** de un archivo o conjunto de datos, permitiendo a navegadores, servidores y aplicaciones determinar cómo manejarlo. Su estructura consiste en un **tipo** principal y un **subtipo** separados por una barra diagonal, como en `text/html` o `image/jpeg`.
+
+Originalmente diseñado para mejorar el intercambio de archivos adjuntos en correos electrónicos, hoy es fundamental en la web para que los navegadores rendericen correctamente el contenido (como mostrar una imagen o ejecutar un script) mediante el encabezado **Content-Type** en las respuestas HTTP.
+
+*   **Sintaxis:** `tipo/subtipo` (ej. `audio/mp3`).
+*   **Gestión:** La lista oficial está mantenida por la **IANA** (Internet Assigned Numbers Authority).
+*   **Diferencia clave:** A diferencia de la extensión de archivo (que es solo una etiqueta de nombre), el tipo MIME describe el **formato real** del contenido interno.
+
+
+---
+
 
 # Que es refactorizar?
 **Refactorizar** (o *refactoring*) es una técnica de ingeniería de software que consiste en **reestructurar el código fuente sin modificar su comportamiento externo**. El objetivo principal es mejorar la **legibilidad, mantenibilidad y claridad** del código, facilitando su lectura y futura modificación, sin añadir nuevas funcionalidades ni corregir errores específicos.
@@ -94,113 +108,29 @@ Es crucial notar que JSON **no soporta** tipos avanzados como fechas, funciones 
 ---
 
 
-# Diferencia entre `affectedRows` y `changedRows`
-La diferencia entre `affectedRows` y `changedRows` está en qué consideran una fila afectada por un UPDATE en MySQL.
 
-Aunque parecen lo mismo, tienen comportamientos diferentes.
 
-## 1. `affectedRows`
+## CSR (Client Side Rendering) vs SSR (Server Side Rendering)
+**Server-Side Rendering (SSR)** y **Client-Side Rendering (CSR)** son las estrategias principales de renderizado web, diferenciándose por dónde se genera el HTML y cómo se entrega al usuario.
 
-Indica cuántas filas coincidieron con la consulta y fueron afectadas por la operación.
+**SSR (Renderizado en el Servidor)**
+El servidor procesa la página y envía el HTML completo al navegador, lo que permite una indexación inmediata y una primera pintura rápida. Es ideal para contenido público que requiere buen SEO y datos actualizados por solicitud.
+*   **Ejemplos:** Tiendas online (catálogos con stock en tiempo real), portales de noticias, blogs y páginas de productos donde la conversión y la visibilidad en buscadores son críticas.
+*   **Implementación típica:** En Next.js, se logra usando `getServerSideProps` o `fetch` con `{ cache: 'no-store' }` en el servidor.
 
-En un `UPDATE`, MySQL normalmente cuenta las filas que realmente cambiaron, aunque este comportamiento puede variar según la configuración del cliente.
+**CSR (Renderizado en el Cliente)**
+El servidor envía una página HTML mínima (generalmente vacía) y un archivo JavaScript pesado; es el navegador del usuario quien descarga el JS, lo ejecuta y construye el contenido dinámicamente. Esto reduce la carga del servidor pero puede retrasar la visualización inicial del contenido.
+*   **Ejemplos:** Dashboards privados, herramientas internas, aplicaciones bancarias, chats en tiempo real y redes sociales donde la interacción es constante y el SEO no es prioritario.
+*   **Implementación típica:** En React/Next.js, se usa la directiva `'use client'` y se obtienen los datos mediante `useEffect` o hooks de estado una vez que el componente se monta en el navegador.
 
-## 2. `changedRows`
+**Comparativa Rápida**
 
-Indica cuántas filas cambiaron realmente su contenido.
+| Característica | SSR | CSR |
+| :--- | :--- | :--- |
+| **Generación de HTML** | En el servidor (por solicitud) | En el navegador (vía JS) |
+| **SEO** | Excelente (HTML indexable al instante) | Limitado (depende de la cola de renderizado de Google) |
+| **Velocidad Inicial (FCP)** | Rápida | Lenta (espera descarga y ejecución de JS) |
+| **Carga del Servidor** | Alta (procesa cada solicitud) | Baja (solo sirve archivos estáticos) |
+| **Uso Recomendado** | E-commerce, Blogs, Sitios Públicos | Dashboards, Apps Internas, UIs Muy Dinámicas |
 
-Es decir, si el nuevo valor es igual al valor que ya tenía la columna, esa fila no cuenta como modificada.
-
-## 3. Ejemplo práctico
-
-Imaginemos que tenemos este producto en nuestra base de datos:
-
-js
-
-```js
-{
-    id: 1,
-    name: "Teclado",
-    price: 100,
-    category: "Perifericos"
-}
-```
-
-Ahora hacemos un UPDATE:
-
-sql
-
-```sql
-UPDATE products
-SET name = 'Teclado',
-    price = 100,
-    category = 'Perifericos'
-WHERE id = 1;
-```
-
-¿Qué ocurre?
-
-La fila existe y coincide con el `WHERE`, pero no hemos cambiado ningún dato.
-
-| Propiedad | Resultado |
-| --- | --- |
-| `affectedRows` | 1 |
-| `changedRows` | 0 |
-
-Ahora imaginemos que cambiamos el precio:
-
-sql
-
-```sql
-UPDATE products
-SET price = 150
-WHERE id = 1;
-```
-
-| Propiedad | Resultado |
-| --- | --- |
-| `affectedRows` | 1 |
-| `changedRows` | 1 |
-
-## 4. ¿Qué deberías utilizar en tu endpoint?
-
-En tu caso, tienes esto:
-
-js
-
-```js
-if (result.changedRows === 0) {
-    return res.status(404).json({
-        message: "No se actualizo el producto"
-    });
-}
-```
-
-Hay un pequeño problema: estás mezclando dos situaciones diferentes:
-
-- El producto no existe.
-- El producto existe, pero el usuario envió exactamente los mismos datos.
-
-Si utilizas `changedRows`, ambas situaciones pueden terminar devolviendo un `404`.
-
-Mi recomendación es utilizar `affectedRows` para comprobar si el producto existe.
-
-js
-
-```js
-if (result.affectedRows === 0) {
-    return res.status(404).json({
-        message: "Producto no encontrado"
-    });
-}
-```
-
-Así consigues lo siguiente:
-
-- `affectedRows === 0`: no existe ningún producto con ese ID.
-- `affectedRows === 1`: el producto existe, independientemente de si sus datos cambiaron.
-
-Recomendación Para un endpoint REST `PUT`, esta segunda opción suele ser más apropiada: si el producto existe y la petición es válida, puedes responder `200 OK` aunque los datos sean idénticos.
-
-Un detalle importante: si quieres saber si hubo cambios reales, utiliza `changedRows`. Si quieres saber si el registro existe y fue encontrado por el UPDATE, utiliza `affectedRows`.
-
+En la práctica moderna, se utiliza un **enfoque híbrido**: páginas estáticas o de marketing con **SSG/SSR** para el SEO, y componentes interactivos o áreas privadas con **CSR**, permitiendo frameworks como Next.js mezclar ambas estrategias en la misma aplicación.

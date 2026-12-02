@@ -8,6 +8,8 @@
 
             <h3> Crear producto</h3>
 
+
+            <!-- Formulario sin multer
             <form id="createProductForm">
 
                 <label for="categoryProd">Categoria</label>
@@ -27,6 +29,27 @@
 
                 <input type="submit" value="Crear producto">
 
+            </form>
+            -->
+
+            <!-- Formulario con Multer con type:file y envio nativo HTML -->
+            <form action="/api/products/upload" method="post" enctype="multipart/form-data">
+                <label for="categoryProd">Categoria</label>
+                <select name="category" id="categoryProd" required>
+                    <option value="food">Comida</option>
+                    <option value="drink">Bebida</option>
+                </select>
+
+                <label for="imageProd">Imagen</label>
+                <input type="file" name="image" accept="image/*" id="imageProd" required>
+
+                <label for="nameProd">Nombre</label>
+                <input type="text" name="name" id="nameProd" required>
+
+                <label for="priceProd">Precio</label>
+                <input type="number" name="price" id="priceProd" required>
+
+                <input type="submit" value="Crear producto">
             </form>
 
         </section>
@@ -65,6 +88,14 @@
         <!-- Si renderizo la plantilla post enviandole un error, se muestra aca -->
         <% if (typeof error !== "undefined") { %>
             <p class="mensaje error centrado"> <%= error %> </p>
+        <% } %>
+
+        <!-- Si renderizamos la vista con una ruta de imagen, la mostramos aca -->
+        <% if (typeof imagePath !== "undefined") { %>
+            <div class="multer-container">
+                <p class="mensaje exito centrado">Imagen subida exitosamente!</p>
+                <img src="<%= imagePath %>" class="img-multer" alt="<%= imagePath %>">
+            </div>
         <% } %>
     </div>
     

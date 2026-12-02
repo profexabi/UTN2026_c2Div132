@@ -65,7 +65,7 @@ app.use("/api/users", userRoutes);
 app.use("/dashboard", viewRoutes); // Redirigimos las consultas a /dashboard a la ruta de vistas
 
 // Rutas de exportacion (excel)
-app.use("/export", exportRoutes); // TODO, agregar este endpoint a un boton de "Descarga excel productos"
+app.use("/export", exportRoutes);
 
 // Rutas autenticacion /login -> GET y POST /logout
 app.use("/", authRoutes);

@@ -136,6 +136,41 @@ export const createProduct = async (req, res) => {
 }
 
 
+export const uploadProduct = async (req, res) => {
+    try {
+        const { category, name, price } = req.body;
+
+        // Obtenemos la ruta del archivo
+        const image = req.file ? `/uploads/${req.file.filename}` : null;
+
+        // TODO mover al middleware validateProduct
+        if (!image) {
+            return res.status(400).json({
+                message: "Se requiere una imagen para el producto"
+            });
+        }
+
+        // Reaprovechamos el modelo ya existente para pasar productos
+        const [rows] = await ProductModels.insertNewProduct(name, image, category, price);
+
+        // Volvemos a renderizar post con un mensaje extra a nuestra plantilla EJS
+        res.status(201).render("post", {
+            title: "Crear",
+            imagePath: image, // Pasamos la ruta en la clave imagePath
+            message: "Producto creado exitosamente"
+        });
+        
+
+    } catch (error) {
+        console.log("Error creando producto: ", error);
+
+        res.status(500).json({
+            message: "Error interno del servidor al crear un producto"
+        });
+    }
+}
+
+
 
 ///////////////////
 // PUT product -> Modificar producto

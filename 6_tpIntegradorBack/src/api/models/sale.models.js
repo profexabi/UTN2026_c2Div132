@@ -20,7 +20,29 @@ const insertIntoProductSales = (productId, saleId) => {
 }
 
 
+/////////////////////////////
+// Obtener todas las ventas
+const selectAllSales = () => {
+    const sql = `
+        SELECT
+            s.id AS sale_id,
+            s.date,
+            s.total_price,
+            s.user_name,
+            GROUP_CONCAT(p.name SEPARATOR ', ') AS products
+        FROM sales s
+        LEFT JOIN product_sales ps on s.id = ps.sale_id
+        LEFT JOIN products p ON ps.product_id = p.id
+        GROUP BY s.id
+        ORDER BY s.date DESC
+    `;
+
+    return connection.query(sql);
+}
+
+
 export default {
     insertNewSale,
-    insertIntoProductSales
+    insertIntoProductSales,
+    selectAllSales
 }

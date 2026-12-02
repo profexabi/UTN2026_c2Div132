@@ -79,9 +79,26 @@ header nav {
     width: 55%;
 }
 
+.btn-header {
+    font-size: 16px;
+    padding: 4px;
+}
+
 .lista-nav {
     justify-content: space-around;
     width: 100%;
+}
+
+.multer-container {
+    width: 50%;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+}
+
+.img-multer {
+    border-radius: 6px;
+    width: 200px;
 }
 
 

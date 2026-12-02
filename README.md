@@ -26,9 +26,20 @@
 
 ## Recursos
 - [Se termino lo de la IA reemplazando devs](https://www.youtube.com/watch?v=KQgATAU6ztU)
+- [Curso COBOL desde 0](https://www.youtube.com/watch?v=3viSS6cr3AY&list=PL9ddcqleHtK9CxQqRLQEqGMCMeYDcrzRK&index=2)
+- [Curso React / Entendiendo las SPA](https://fullstackopen.com/es/part0/fundamentos_de_las_aplicaciones_web#http-get)
+
+#### Stacks recomendados
+- .Net y Angular
+- Springboot y Angular
+- Alguno de los otros con React
+- COBOL
+
+
+---
+
 
 # Cronograma clases
-
 
 ## Pendientes
 - Diferencia rest operator y spread operator
